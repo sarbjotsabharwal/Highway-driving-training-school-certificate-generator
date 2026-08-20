@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 18, 2026 at 04:31 PM
+-- Generation Time: Aug 20, 2026 at 12:21 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -108,7 +108,7 @@ CREATE TABLE `trainees_main` (
 --
 
 INSERT INTO `trainees_main` (`id`, `enroll_number`, `trainee_name`, `relative_name`, `address`, `mobile_no`, `dob`, `vehicle_class`, `enrolment_date`, `learner_license_no`, `learner_expiry`, `course_completion_date`, `test_pass_date`, `driving_license_no`, `dl_issue_date`, `issuing_authority`, `remarks`, `photo_path`, `status`) VALUES
-(18, 'HDS/0001', 'fsadf', 'sdfasdf', 'safs', 'sdfasd', '0004-03-03', 'sdf', '0003-03-03', NULL, NULL, '0003-03-03', NULL, '32432', '0003-03-03', '332323', '', 'uploads/1787060466_webcam_3920.png', 'active');
+(18, 'HDS/0001', 'fsadf', 'sdfasdf', 'safs', 'sdfasd', '0004-04-03', 'sdf', '0003-03-03', NULL, NULL, '0003-03-03', NULL, '32432', '0003-03-03', '332323', '', 'uploads/1787221184_webcam_4358.jpg', 'active');
 
 --
 -- Indexes for dumped tables
