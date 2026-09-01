@@ -3,11 +3,10 @@ require 'db.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
-// --- AUTOMATICALLY GENERATE NEXT HDS FORMATTED ENROLL NUMBER ---
+    // --- AUTOMATICALLY GENERATE NEXT HDS FORMATTED ENROLL NUMBER ---
     $result = $conn->query("SELECT enroll_number FROM trainees_main ORDER BY id DESC LIMIT 1");
     if ($result && $result->num_rows > 0) {
         $row = $result->fetch_assoc();
-        // Remove 'HDS/' if present, grab just the numeric part, and convert to integer
         $last_number_str = str_replace('HDS/', '', $row['enroll_number']);
         $last_enroll = intval($last_number_str);
         $next_enroll = $last_enroll + 1;
@@ -43,14 +42,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (!empty($_POST['webcam_photo'])) {
         $img = $_POST['webcam_photo'];
-        $img = str_replace('data:image/jpeg;base64,', '', $img);
+        
+        // Clean up base64 header prefixes if sent by canvas
+        if (strpos($img, ',') !== false) {
+            $img = substr($img, strpos($img, ',') + 1);
+        }
+        
         $img = str_replace(' ', '+', $img);
         $data = base64_decode($img);
         
-        $new_filename = time() . '_webcam_' . rand(1000, 9999) . '.png';
+        $new_filename = time() . '_webcam_' . rand(1000, 9999) . '.jpg';
         $target_file = $target_dir . $new_filename;
         
-        if (file_put_contents($target_file, $data)) {
+        if (file_put_contents($target_file, $data) !== false) {
             $photo_path = $target_file;
         }
     } 
@@ -99,19 +103,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         .back-btn { display: inline-block; margin-bottom: 15px; text-decoration: none; color: #007bff; }
         .camera-controls { margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px; }
         #video, #canvas { max-width: 100%; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 10px; }
-        .btn-cam { background-color: #17a2b8; width: auto; margin-right: 5px; }
-        .btn-cap { background-color: #28a745; width: auto; }
-        .auto-notice { background: #e8f4fd; color: #0c5460; padding: 8px 12px; border-radius: 4px; font-size: 13px; margin-bottom: 15px; border-left: 3px solid #17a2b8; }
+        .btn-cam { background-color: #17a2b8; width: auto; margin-right: 5px; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer;}
+        .btn-cap { background-color: #28a745; width: auto; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer;}
     </style>
 </head>
 <body>
     <div class="container">
         <a href="index.php" class="back-btn">&larr; Back to Dashboard</a>
         <h2>Add New Trainee</h2>
-        
-        <!-- <div class="auto-notice">
-            ℹ️ <strong>Enroll Number</strong> will be generated automatically upon saving (starting from 0001).
-        </div> -->
 
         <form action="add_trainee.php" method="POST" enctype="multipart/form-data" onsubmit="return confirm('Are you sure you want to save this trainee details?');">
             
@@ -188,7 +187,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             capture_button.style.display = 'none';
             camera_button.style.display = 'inline-block';
             camera_button.innerText = 'Retake Photo';
-            let image_data_url = canvas.toDataURL('image/png');
+            let image_data_url = canvas.toDataURL('image/jpeg', 0.9);
             webcam_input.value = image_data_url;
             if (stream) { stream.getTracks().forEach(track => track.stop()); }
         });
