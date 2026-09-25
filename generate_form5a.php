@@ -34,11 +34,38 @@ $enrol_date = !empty($record['enrolment_date']) ? date('d-m-Y', strtotime($recor
 $train_from = !empty($record['training_from_date']) ? date('d-m-Y', strtotime($record['training_from_date'])) : '';
 $train_to = !empty($record['training_to_date']) ? date('d-m-Y', strtotime($record['training_to_date'])) : '';
 
+
+// --- PLOT TRAINEE PHOTO ---
+// ---------------------------------------------------------
+
+// Adjust these values to position the photo exactly where the box is on your FORM-5A template
+$box_x = 179; // Left-to-right position (adjust this)
+$box_y = 62;  // Top-to-bottom position (adjust this)
+$box_w = 28;  // Width of the photo box
+$box_h = 35;  // Height of the photo box
+
+$stored_path = trim($record['photo_path'] ?? '');
+
+if (!empty($stored_path)) {
+    // Normalize path just in case
+    $full_path = ltrim($stored_path, '/');
+    
+    if (file_exists($full_path)) {
+        try {
+            $pdf->Image($full_path, $box_x, $box_y, $box_w, $box_h);
+        } catch (Exception $e) {
+            // Fail silently if the image file is corrupted so the rest of the PDF still generates
+        }
+    }
+}
+// ---------------------------------------------------------
+
+
 // --- PLOT DATA WITH CELLS & CENTER ALIGNMENT ---
 
 // Trainee Name
 $pdf->SetXY(113, 73);
-$pdf->Cell(90, 8, $record['trainee_name'], 0, 0, 'C');
+$pdf->Cell(90, 8, $record['trainee_name'], 0, 0, 'L');
 
 // Relative Name
 $pdf->SetXY(60, 85);
@@ -78,6 +105,9 @@ $pdf->Cell(40, 8, $train_to, 0, 0, 'C');
 
 // Bottom Fields
 $pdf->Text(25, 208.5, $train_to); // Auto-fills today's date
+
+// ---------------------------------------------------------
+
 
 // Download PDF
 $pdf->Output('I', 'Form_5A_' . str_replace(' ', '_', $record['trainee_name']) . '.pdf');
