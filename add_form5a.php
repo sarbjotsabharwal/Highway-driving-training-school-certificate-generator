@@ -1,6 +1,20 @@
 <?php
 require 'db.php';
 
+// --- PRE-FILL LOGIC FROM FORM 14 (trainees_main) ---
+$prefill = [];
+if (isset($_GET['source_id'])) {
+    $stmt = $conn->prepare("SELECT * FROM trainees_main WHERE id = ?");
+    $stmt->bind_param("i", $_GET['source_id']);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    if ($row = $res->fetch_assoc()) {
+        $prefill = $row;
+    }
+    $stmt->close();
+}
+// ---------------------------------------------------
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     // --- AUTOMATICALLY GENERATE NEXT SERIAL NUMBER FOR FORM 5A ---
@@ -26,8 +40,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $train_from = !empty($_POST['training_from_date']) ? $_POST['training_from_date'] : null;
     $train_to = !empty($_POST['training_to_date']) ? $_POST['training_to_date'] : null;
 
-    // Handle Photo (Webcam or File Upload)
-    $photo_path = null;
+    // Handle Photo (Webcam, File Upload, or Pre-filled from Form 14)
+    $photo_path = !empty($_POST['source_photo']) ? $_POST['source_photo'] : null; 
     $target_dir = "uploads/";
     
     if (!is_dir($target_dir)) {
@@ -49,7 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $target_file = $target_dir . $new_filename;
         
         if (file_put_contents($target_file, $data) !== false) {
-            $photo_path = $target_file;
+            $photo_path = $target_file; // Overrides the pre-filled photo if a new one is taken
         }
     } 
     elseif (isset($_FILES['trainee_photo']) && $_FILES['trainee_photo']['error'] == 0) {
@@ -61,12 +75,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $new_filename = time() . '_5a_' . preg_replace("/[^a-zA-Z0-9.]/", "", $filename);
             $target_file = $target_dir . $new_filename;
             if (move_uploaded_file($_FILES['trainee_photo']['tmp_name'], $target_file)) {
-                $photo_path = $target_file;
+                $photo_path = $target_file; // Overrides the pre-filled photo if a new one is uploaded
             }
         }
     }
 
-    // Insert into database (now includes photo_path - 11 parameters)
+    // Insert into database
     $stmt = $conn->prepare("INSERT INTO trainees_fuel_efficient (trainee_name, relative_name, mobile_no, aadhaar_no, aadhaar_app_no, address, enrolment_date, register_serial_no, training_from_date, training_to_date, photo_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     
     $stmt->bind_param("sssssssssss", $name, $relative, $mobile, $aadhaar, $aadhaar_app, $address, $enrol_date, $serial_no, $train_from, $train_to, $photo_path);
@@ -103,6 +117,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         #video, #canvas { max-width: 100%; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 10px; }
         .btn-cam { background-color: #17a2b8; width: auto; margin-right: 5px; }
         .btn-cap { background-color: #28a745; width: auto; }
+        
+        .prefill-photo { margin-bottom: 10px; padding: 10px; border: 1px dashed #28a745; display: inline-block; background: #e8f5e9; border-radius: 4px; }
+        .prefill-photo img { max-width: 100px; display: block; margin-bottom: 5px; }
     </style>
 </head>
 <body>
@@ -112,27 +129,42 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         <div class="auto-notice">
             ℹ️ <strong>Serial Number</strong> is generated automatically by the system upon saving (starting from 0001).
+            <?php if(!empty($prefill)): ?>
+            <br>✅ <strong>Data pre-filled</strong> from Form 14 record.
+            <?php endif; ?>
         </div>
 
         <form action="add_form5a.php" method="POST" enctype="multipart/form-data" onsubmit="return confirm('Are you sure you want to save this Form 5A record?');">
-            <div class="form-group"><label>Name of the trainee:</label><input type="text" name="trainee_name" required></div>
-            <div class="form-group"><label>S/o, W/o, D/o:</label><input type="text" name="relative_name" required></div>
-            <div class="form-group"><label>Mobile No.:</label><input type="text" name="mobile_no" required></div>
+            <div class="form-group"><label>Name of the trainee:</label><input type="text" name="trainee_name" value="<?php echo htmlspecialchars($prefill['trainee_name'] ?? ''); ?>" required></div>
+            <div class="form-group"><label>S/o, W/o, D/o:</label><input type="text" name="relative_name" value="<?php echo htmlspecialchars($prefill['relative_name'] ?? ''); ?>" required></div>
+            <div class="form-group"><label>Mobile No.:</label><input type="text" name="mobile_no" value="<?php echo htmlspecialchars($prefill['mobile_no'] ?? ''); ?>" required></div>
+            
             <div class="form-group"><label>Aadhaar number (if available):</label><input type="text" name="aadhaar_no"></div>
             <div class="form-group"><label>Aadhaar application number (if applied):</label><input type="text" name="aadhaar_app_no"></div>
-            <div class="form-group"><label>Address:</label><textarea name="address" rows="2" required></textarea></div>
-            <div class="form-group"><label>Enrolled in school on (Date):</label><input type="date" name="enrolment_date"></div>
+            
+            <div class="form-group"><label>Address:</label><textarea name="address" rows="2" required><?php echo htmlspecialchars($prefill['address'] ?? ''); ?></textarea></div>
+            <div class="form-group"><label>Enrolled in school on (Date):</label><input type="date" name="enrolment_date" value="<?php echo htmlspecialchars($prefill['enrolment_date'] ?? ''); ?>"></div>
+            
             <div class="form-group"><label>Training period FROM (Date):</label><input type="date" name="training_from_date"></div>
-            <div class="form-group"><label>Training period TO (Date):</label><input type="date" name="training_to_date"></div>
+            <div class="form-group"><label>Training period TO (Date):</label><input type="date" name="training_to_date" value="<?php echo htmlspecialchars($prefill['course_completion_date'] ?? ''); ?>"></div>
             
             <!-- Photo Upload / Webcam Section -->
             <div class="form-group">
-                <label>Trainee Photo (Optional):</label>
+                <label>Trainee Photo:</label>
+                
+                <?php if (!empty($prefill['photo_path']) && file_exists($prefill['photo_path'])): ?>
+                    <div class="prefill-photo">
+                        <img src="<?php echo htmlspecialchars($prefill['photo_path']); ?>" alt="Pre-filled Photo">
+                        <small>Photo carried over from Form 14</small>
+                        <input type="hidden" name="source_photo" value="<?php echo htmlspecialchars($prefill['photo_path']); ?>">
+                    </div>
+                <?php endif; ?>
+
                 <div class="camera-controls">
-                    <p style="margin-top:0; font-size:14px; color:#555;">Option 1: Upload a file</p>
+                    <p style="margin-top:0; font-size:14px; color:#555;">Option 1: Upload a new file</p>
                     <input type="file" name="trainee_photo" accept="image/jpeg, image/png">
                     <hr style="border: 0; border-top: 1px solid #ddd; margin: 15px 0;">
-                    <p style="margin-top:0; font-size:14px; color:#555;">Option 2: Take a picture now</p>
+                    <p style="margin-top:0; font-size:14px; color:#555;">Option 2: Take a new picture now</p>
                     <button type="button" id="start-camera" class="btn-cam">Start Camera</button>
                     <button type="button" id="capture-image" class="btn-cap" style="display:none;">Capture Photo</button>
                     <div style="margin-top: 10px;">

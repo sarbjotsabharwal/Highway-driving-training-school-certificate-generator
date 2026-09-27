@@ -164,9 +164,13 @@ $result = $conn->query($sql);
             <a href="add_trainee.php" class="btn btn-add">+ Add New Trainee</a>
             <a href="archived.php" class="btn btn-view-archive">View Archives</a>
             <!-- Add this line inside <div class="header-actions"> -->
-                <a href="report.php" class="btn" style="background: #343a40;">View Reports</a>
-                <a href="certificates.php" class="btn" style="background: #28a745;">View Completed Certificates</a><br>
-                <a href="index_5a.php" class="btn btn-switch" style="background: #6c757d;">Switch to Form 5A</a>
+            <a href="report.php" class="btn" style="background: #343a40;">View Reports</a>
+            <a href="certificates.php" class="btn" style="background: #28a745;">View Completed Certificates</a><br>
+            <!-- NEW: Backup Database Button -->
+            <a href="backup.php" style="background-color: #17a2b8; color: white; padding: 10px 15px; text-decoration: none; border-radius: 4px; font-weight: bold; margin-bottom: 15px; display: inline-block; margin-left: 10px;">
+                💾 Backup Database
+            </a>
+            <a href="index_5a.php" class="btn btn-switch" style="background: #6c757d;">Switch to Form 5A</a>
         </div>
     </div>
 
@@ -193,6 +197,7 @@ $result = $conn->query($sql);
                     // PDF Generators
                     echo "<a href='generate_form14.php?id=" . $row['id'] . "' class='btn-form14' target='_blank' onclick=\"return confirm('Do you want to generate Form 14 for this trainee?');\">Gen Form 14</a>";
                     echo "<a href='create_form5.php?id=" . $row['id'] . "' class='btn-cert' onclick=\"return confirm('Do you want to generate the Certificate for this trainee?');\">Gen Certificate</a>";
+                    echo "<a href='add_form5a.php?source_id=" . $row['id'] . "' class='btn-form14' target='_blank'>Create Form 5A</a>";
                     // Data Management
                     echo "<a href='edit_trainee.php?id=" . $row['id'] . "' class='btn-edit'>Edit</a>";
                     echo "<a href='action_archive.php?id=" . $row['id'] . "' class='btn-archive' onclick=\"return confirm('Archive this completed record?');\">Archive</a>";
