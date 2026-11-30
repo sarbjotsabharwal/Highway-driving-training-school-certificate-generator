@@ -33,6 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = $_POST['trainee_name'];
     $relative = $_POST['relative_name'];
     $mobile = $_POST['mobile_no'];
+    $dl_no = $_POST['driving_license_no'];
     $aadhaar = $_POST['aadhaar_no'];
     $aadhaar_app = $_POST['aadhaar_app_no'];
     $address = $_POST['address'];
@@ -80,10 +81,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
 
-    // Insert into database
-    $stmt = $conn->prepare("INSERT INTO trainees_fuel_efficient (trainee_name, relative_name, mobile_no, aadhaar_no, aadhaar_app_no, address, enrolment_date, register_serial_no, training_from_date, training_to_date, photo_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    // Insert into database (12 parameters total)
+    $stmt = $conn->prepare("INSERT INTO trainees_fuel_efficient (trainee_name, relative_name, mobile_no, driving_license_no, aadhaar_no, aadhaar_app_no, address, enrolment_date, register_serial_no, training_from_date, training_to_date, photo_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     
-    $stmt->bind_param("sssssssssss", $name, $relative, $mobile, $aadhaar, $aadhaar_app, $address, $enrol_date, $serial_no, $train_from, $train_to, $photo_path);
+    $stmt->bind_param("ssssssssssss", $name, $relative, $mobile, $dl_no, $aadhaar, $aadhaar_app, $address, $enrol_date, $serial_no, $train_from, $train_to, $photo_path);
     
     if ($stmt->execute()) {
         header("Location: index_5a.php");
@@ -138,6 +139,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="form-group"><label>Name of the trainee:</label><input type="text" name="trainee_name" value="<?php echo htmlspecialchars($prefill['trainee_name'] ?? ''); ?>" required></div>
             <div class="form-group"><label>S/o, W/o, D/o:</label><input type="text" name="relative_name" value="<?php echo htmlspecialchars($prefill['relative_name'] ?? ''); ?>" required></div>
             <div class="form-group"><label>Mobile No.:</label><input type="text" name="mobile_no" value="<?php echo htmlspecialchars($prefill['mobile_no'] ?? ''); ?>" required></div>
+            <div class="form-group"><label>Driving licence number:</label><input type="text" name="driving_license_no" value="<?php echo htmlspecialchars($prefill['driving_license_no'] ?? ''); ?>"></div>
             
             <div class="form-group"><label>Aadhaar number (if available):</label><input type="text" name="aadhaar_no"></div>
             <div class="form-group"><label>Aadhaar application number (if applied):</label><input type="text" name="aadhaar_app_no"></div>
